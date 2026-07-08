@@ -278,44 +278,51 @@ Not every request deserves an answer — quality over quantity.
 Activation: paste this as the system prompt / custom instructions / first message.`;
 }
 
-// ── STYLES ───────────────────────────────────────────────────────────────────
-const C = { gold: "#b8966a", goldBright: "#d4aa7a", bg: "#0a0a0a", panel: "#0d0d0d", border: "#1e1e1e", text: "#c0b8a8", dim: "#666", dimmer: "#444" };
+// ── STYLES & THEMES ──────────────────────────────────────────────────────────
+const themes = {
+  dark: { gold: "#b8966a", goldBright: "#d4aa7a", bg: "#0a0a0a", panel: "#0d0d0d", border: "#1e1e1e", text: "#c0b8a8", dim: "#666", dimmer: "#444", headerBg: "rgba(10,10,10,0.95)", sectionHover: "#111", inputBg: "#111", inputBorder: "#222", inputText: "#ccc" },
+  light: { gold: "#8b6f47", goldBright: "#a0845a", bg: "#f9f7f3", panel: "#f0ebe5", border: "#e0d5c7", text: "#3a3430", dim: "#888", dimmer: "#aaa", headerBg: "rgba(249,247,243,0.95)", sectionHover: "#f0ebe5", inputBg: "#fff", inputBorder: "#d0c5b7", inputText: "#333" }
+};
 
-const st = {
-  app: { minHeight: "100vh", background: `linear-gradient(135deg, ${C.bg} 0%, #111 50%, #0d0d0d 100%)`, color: "#e8e0d0", fontFamily: "'Georgia', serif" },
-  header: { borderBottom: `1px solid #2a2a2a`, padding: "20px 32px", background: "rgba(10,10,10,0.95)", position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(12px)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px" },
+const getTheme = () => typeof window !== "undefined" && localStorage.getItem("pb-theme") === "light" ? "light" : "dark";
+
+const getSt = (C) => ({
+  app: { minHeight: "100vh", background: `linear-gradient(135deg, ${C.bg} 0%, ${C.bg} 100%)`, color: C.text, fontFamily: "'Georgia', serif", transition: "background 0.3s, color 0.3s" },
+  header: { borderBottom: `1px solid ${C.border}`, padding: "20px 32px", background: C.headerBg, position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(12px)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", transition: "background 0.3s" },
   logo: { fontSize: "13px", letterSpacing: "0.3em", color: C.gold, textTransform: "uppercase" },
-  logoSub: { fontSize: "10px", letterSpacing: "0.25em", color: "#555", textTransform: "uppercase", marginTop: "2px" },
+  logoSub: { fontSize: "10px", letterSpacing: "0.25em", color: C.dim, textTransform: "uppercase", marginTop: "2px" },
   main: { display: "grid", gridTemplateColumns: "420px 1fr", minHeight: "calc(100vh - 86px)" },
-  sidebar: { borderRight: `1px solid ${C.border}`, overflowY: "auto", maxHeight: "calc(100vh - 86px)" },
-  output: { padding: "32px", display: "flex", flexDirection: "column", gap: "20px" },
-  section: { borderBottom: `1px solid #1a1a1a` },
-  sectionHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px", cursor: "pointer", userSelect: "none" },
+  sidebar: { borderRight: `1px solid ${C.border}`, overflowY: "auto", maxHeight: "calc(100vh - 86px)", backgroundColor: C.bg, transition: "background-color 0.3s" },
+  output: { padding: "32px", display: "flex", flexDirection: "column", gap: "20px", backgroundColor: C.bg, transition: "background-color 0.3s" },
+  section: { borderBottom: `1px solid ${C.border}`, transition: "border-color 0.3s" },
+  sectionHeader: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 24px", cursor: "pointer", userSelect: "none", transition: "background 0.2s" },
   sectionTitle: { fontSize: "10px", letterSpacing: "0.35em", color: C.gold, textTransform: "uppercase" },
   sectionNum: { fontSize: "9px", color: C.dimmer, fontFamily: "monospace", marginRight: "10px" },
   body: { padding: "0 24px 20px", display: "flex", flexDirection: "column", gap: "12px" },
   label: { fontSize: "11px", letterSpacing: "0.1em", color: C.dim, textTransform: "uppercase", marginBottom: "6px", display: "block" },
-  input: { width: "100%", background: "#111", border: `1px solid #222`, borderRadius: "4px", color: "#ccc", padding: "9px 11px", fontSize: "12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box" },
-  textarea: { width: "100%", background: "#111", border: `1px solid #222`, borderRadius: "4px", color: "#ccc", padding: "9px 11px", fontSize: "12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", resize: "vertical", minHeight: "56px", lineHeight: "1.5" },
-  select: { width: "100%", background: "#111", border: `1px solid #222`, borderRadius: "4px", color: "#ccc", padding: "9px 11px", fontSize: "12px", outline: "none", cursor: "pointer", fontFamily: "inherit", appearance: "none", boxSizing: "border-box", backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23666'/%3E%3C/svg%3E")`, backgroundRepeat: "no-repeat", backgroundPosition: "right 11px center", paddingRight: "28px" },
-  check: { display: "flex", alignItems: "flex-start", gap: "9px", fontSize: "11px", color: "#999", cursor: "pointer", padding: "4px 0", lineHeight: "1.4" },
+  input: { width: "100%", background: C.inputBg, border: `1px solid ${C.inputBorder}`, borderRadius: "4px", color: C.inputText, padding: "9px 11px", fontSize: "12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", transition: "background 0.3s, border-color 0.3s, color 0.3s" },
+  textarea: { width: "100%", background: C.inputBg, border: `1px solid ${C.inputBorder}`, borderRadius: "4px", color: C.inputText, padding: "9px 11px", fontSize: "12px", outline: "none", fontFamily: "inherit", boxSizing: "border-box", resize: "vertical", minHeight: "56px", lineHeight: "1.5", transition: "background 0.3s, border-color 0.3s, color 0.3s" },
+  select: { width: "100%", background: C.inputBg, border: `1px solid ${C.inputBorder}`, borderRadius: "4px", color: C.inputText, padding: "9px 11px", fontSize: "12px", outline: "none", cursor: "pointer", fontFamily: "inherit", appearance: "none", boxSizing: "border-box", backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='${encodeURIComponent(C.dim)}'/%3E%3C/svg%3E")`, backgroundRepeat: "no-repeat", backgroundPosition: "right 11px center", paddingRight: "28px", transition: "background 0.3s, border-color 0.3s, color 0.3s" },
+  check: { display: "flex", alignItems: "flex-start", gap: "9px", fontSize: "11px", color: C.dim, cursor: "pointer", padding: "4px 0", lineHeight: "1.4" },
   checkbox: { width: "13px", height: "13px", accentColor: C.gold, cursor: "pointer", flexShrink: 0, marginTop: "1px" },
-  outBox: { background: C.panel, border: `1px solid ${C.border}`, borderRadius: "6px", padding: "22px 26px", flex: 1 },
+  outBox: { background: C.panel, border: `1px solid ${C.border}`, borderRadius: "6px", padding: "22px 26px", flex: 1, transition: "background 0.3s, border-color 0.3s" },
   pre: { fontSize: "12px", lineHeight: "1.75", color: C.text, whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "'Courier New', monospace", margin: 0 },
   btn: { padding: "11px 22px", fontSize: "10px", letterSpacing: "0.25em", textTransform: "uppercase", border: "none", borderRadius: "3px", cursor: "pointer", fontFamily: "inherit", transition: "all 0.15s" },
   btnGold: { background: C.gold, color: C.bg, fontWeight: "bold" },
-  btnDark: { background: "#1a1a1a", color: "#888", border: "1px solid #2a2a2a" },
-  pill: { padding: "7px 14px", fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", border: `1px solid #2a2a2a`, borderRadius: "20px", cursor: "pointer", background: "transparent", color: C.dim, fontFamily: "inherit", transition: "all 0.15s" },
-  langToggle: { display: "flex", border: `1px solid #2a2a2a`, borderRadius: "20px", overflow: "hidden" },
-  langBtn: (on) => ({ padding: "6px 14px", fontSize: "10px", letterSpacing: "0.15em", border: "none", cursor: "pointer", fontFamily: "inherit", background: on ? C.gold : "transparent", color: on ? C.bg : C.dim, fontWeight: on ? "bold" : "normal" }),
+  btnDark: { background: C.panel, color: C.dim, border: `1px solid ${C.border}` },
+  pill: { padding: "7px 14px", fontSize: "10px", letterSpacing: "0.12em", textTransform: "uppercase", border: `1px solid ${C.border}`, borderRadius: "20px", cursor: "pointer", background: "transparent", color: C.dim, fontFamily: "inherit", transition: "all 0.15s" },
+  langToggle: { display: "flex", border: `1px solid ${C.border}`, borderRadius: "20px", overflow: "hidden" },
+  langBtn: (on, C) => ({ padding: "6px 14px", fontSize: "10px", letterSpacing: "0.15em", border: "none", cursor: "pointer", fontFamily: "inherit", background: on ? C.gold : "transparent", color: on ? C.bg : C.dim, fontWeight: on ? "bold" : "normal", transition: "all 0.15s" }),
+  themeToggle: { display: "flex", border: `1px solid ${C.border}`, borderRadius: "20px", overflow: "hidden" },
+  themeBtn: (on, C) => ({ padding: "6px 14px", fontSize: "10px", letterSpacing: "0.15em", border: "none", cursor: "pointer", fontFamily: "inherit", background: on ? C.gold : "transparent", color: on ? C.bg : C.dim, fontWeight: on ? "bold" : "normal", transition: "all 0.15s" }),
   toast: { position: "fixed", bottom: "24px", right: "24px", background: C.gold, color: C.bg, padding: "10px 20px", borderRadius: "4px", fontSize: "11px", letterSpacing: "0.2em", textTransform: "uppercase", fontWeight: "bold", zIndex: 999 },
-};
+});
 
-function Section({ num, title, children, open, toggle }) {
+function Section({ num, title, children, open, toggle, st, C }) {
   return (
     <div style={st.section}>
       <div style={st.sectionHeader} onClick={toggle}
-        onMouseEnter={e => e.currentTarget.style.background = "#111"}
+        onMouseEnter={e => e.currentTarget.style.background = C.sectionHover}
         onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
         <span><span style={st.sectionNum}>{num}</span><span style={st.sectionTitle}>{title}</span></span>
         <span style={{ color: C.dimmer, fontSize: "12px", fontFamily: "monospace" }}>{open ? "−" : "+"}</span>
@@ -325,7 +332,7 @@ function Section({ num, title, children, open, toggle }) {
   );
 }
 
-function CheckList({ opts, sel, set }) {
+function CheckList({ opts, sel, set, st }) {
   return opts.map((o, i) => {
     const label = typeof o === "string" ? o : o.l;
     return (
@@ -347,14 +354,22 @@ const initial = {
 
 export default function App() {
   const [lang, setLang] = useState("en");
+  const [theme, setTheme] = useState(() => getTheme());
   const [s, setS] = useState(initial);
   const [openSec, setOpenSec] = useState({ 1: true, 2: false, 3: false, 4: false, 5: false, 6: false, 7: false, 8: false });
   const [toast, setToast] = useState(null);
   const timer = useRef(null);
 
+  const C = themes[theme];
+  const st = getSt(C);
   const t = UI[lang];
   const upd = (k, v) => setS(p => ({ ...p, [k]: v }));
   const toggle = n => setOpenSec(p => ({ ...p, [n]: !p[n] }));
+  const toggleTheme = () => {
+    const newTheme = theme === "dark" ? "light" : "dark";
+    setTheme(newTheme);
+    localStorage.setItem("pb-theme", newTheme);
+  };
   const showToast = m => { if (timer.current) clearTimeout(timer.current); setToast(m); timer.current = setTimeout(() => setToast(null), 1800); };
 
   const applyTemplate = key => {
@@ -390,14 +405,18 @@ export default function App() {
           <div style={st.logoSub}>{t.sub}</div>
         </div>
         <div style={{ display: "flex", gap: "10px", alignItems: "center", flexWrap: "wrap" }}>
+          <div style={st.themeToggle}>
+            <button style={st.themeBtn(theme === "dark", C)} onClick={toggleTheme}>Dark</button>
+            <button style={st.themeBtn(theme === "light", C)} onClick={toggleTheme}>Light</button>
+          </div>
           <div style={st.langToggle}>
-            <button style={st.langBtn(lang === "en")} onClick={() => setLang("en")}>EN</button>
-            <button style={st.langBtn(lang === "sr")} onClick={() => setLang("sr")}>SR</button>
+            <button style={st.langBtn(lang === "en", C)} onClick={() => setLang("en")}>EN</button>
+            <button style={st.langBtn(lang === "sr", C)} onClick={() => setLang("sr")}>SR</button>
           </div>
           {Object.keys(TPL[lang]).map(key => (
             <button key={key} style={st.pill} onClick={() => applyTemplate(key)}
               onMouseEnter={e => { e.currentTarget.style.borderColor = C.gold; e.currentTarget.style.color = C.gold; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "#2a2a2a"; e.currentTarget.style.color = C.dim; }}>
+              onMouseLeave={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = C.dim; }}>
               {TPL[lang][key]}
             </button>
           ))}
@@ -406,7 +425,7 @@ export default function App() {
 
       <div style={st.main}>
         <div style={st.sidebar}>
-          <Section num="01" title={t.s1} open={openSec[1]} toggle={() => toggle(1)}>
+          <Section num="01" title={t.s1} open={openSec[1]} toggle={() => toggle(1)} st={st} C={C}>
             <div>
               <label style={st.label}>{t.roleL}</label>
               <input style={st.input} value={s.role} placeholder={t.rolePh} onChange={e => upd("role", e.target.value)} />
@@ -417,19 +436,19 @@ export default function App() {
             </div>
           </Section>
 
-          <Section num="02" title={t.s2} open={openSec[2]} toggle={() => toggle(2)}>
+          <Section num="02" title={t.s2} open={openSec[2]} toggle={() => toggle(2)} st={st} C={C}>
             <div>
               <label style={st.label}>{t.ctxL}</label>
               <textarea style={st.textarea} value={s.context} placeholder={t.ctxPh} onChange={e => upd("context", e.target.value)} />
             </div>
           </Section>
 
-          <Section num="03" title={t.s3} open={openSec[3]} toggle={() => toggle(3)}>
-            <CheckList opts={REASONING[lang]} sel={s.reasoning} set={v => upd("reasoning", v)} />
+          <Section num="03" title={t.s3} open={openSec[3]} toggle={() => toggle(3)} st={st} C={C}>
+            <CheckList opts={REASONING[lang]} sel={s.reasoning} set={v => upd("reasoning", v)} st={st} C={C} />
           </Section>
 
-          <Section num="04" title={t.s4} open={openSec[4]} toggle={() => toggle(4)}>
-            <CheckList opts={OUTPUT[lang]} sel={s.output} set={v => upd("output", v)} />
+          <Section num="04" title={t.s4} open={openSec[4]} toggle={() => toggle(4)} st={st} C={C}>
+            <CheckList opts={OUTPUT[lang]} sel={s.output} set={v => upd("output", v)} st={st} C={C} />
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginTop: "4px" }}>
               <div>
                 <label style={st.label}>{t.langL}</label>
@@ -446,11 +465,11 @@ export default function App() {
             </div>
           </Section>
 
-          <Section num="05" title={t.s5} open={openSec[5]} toggle={() => toggle(5)}>
-            <CheckList opts={CONSTRAINTS[lang]} sel={s.constraints} set={v => upd("constraints", v)} />
+          <Section num="05" title={t.s5} open={openSec[5]} toggle={() => toggle(5)} st={st} C={C}>
+            <CheckList opts={CONSTRAINTS[lang]} sel={s.constraints} set={v => upd("constraints", v)} st={st} C={C} />
           </Section>
 
-          <Section num="06" title={t.s6} open={openSec[6]} toggle={() => toggle(6)}>
+          <Section num="06" title={t.s6} open={openSec[6]} toggle={() => toggle(6)} st={st} C={C}>
             {DEPTH[lang].map(d => (
               <label key={d.v} style={st.check}>
                 <input type="radio" name="depth" style={st.checkbox} checked={s.depth === d.v} onChange={() => upd("depth", d.v)} />
@@ -459,13 +478,13 @@ export default function App() {
             ))}
           </Section>
 
-          <Section num="07" title={t.s7} open={openSec[7]} toggle={() => toggle(7)}>
-            <CheckList opts={VERIFY[lang]} sel={s.verify} set={v => upd("verify", v)} />
+          <Section num="07" title={t.s7} open={openSec[7]} toggle={() => toggle(7)} st={st} C={C}>
+            <CheckList opts={VERIFY[lang]} sel={s.verify} set={v => upd("verify", v)} st={st} C={C} />
           </Section>
 
-          <Section num="08" title={t.s8} open={openSec[8]} toggle={() => toggle(8)}>
+          <Section num="08" title={t.s8} open={openSec[8]} toggle={() => toggle(8)} st={st} C={C}>
             <div style={{ fontSize: "10px", color: C.dimmer, lineHeight: "1.5", marginBottom: "4px" }}>{t.autoNote}</div>
-            <CheckList opts={AUTOMATION[lang]} sel={s.automation} set={v => upd("automation", v)} />
+            <CheckList opts={AUTOMATION[lang]} sel={s.automation} set={v => upd("automation", v)} st={st} C={C} />
             <label style={{ ...st.label, marginTop: "8px" }}>{t.toolsL}</label>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
               {TOOLS.map(tool => {
@@ -473,8 +492,8 @@ export default function App() {
                 return (
                   <button key={tool}
                     style={{ ...st.pill, padding: "5px 11px", fontSize: "9px",
-                      borderColor: on ? C.gold : "#2a2a2a", color: on ? C.gold : C.dim,
-                      background: on ? "rgba(184,150,106,0.08)" : "transparent" }}
+                      borderColor: on ? C.gold : C.border, color: on ? C.gold : C.dim,
+                      background: on ? (theme === "dark" ? "rgba(184,150,106,0.08)" : "rgba(139,111,71,0.08)") : "transparent" }}
                     onClick={() => upd("tools", on ? s.tools.filter(x => x !== tool) : [...s.tools, tool])}>
                     {tool}
                   </button>
@@ -492,8 +511,8 @@ export default function App() {
                 onMouseEnter={e => e.currentTarget.style.background = C.goldBright}
                 onMouseLeave={e => e.currentTarget.style.background = C.gold}>{t.copy}</button>
               <button style={{ ...st.btn, ...st.btnDark }} onClick={download}
-                onMouseEnter={e => e.currentTarget.style.color = "#ccc"}
-                onMouseLeave={e => e.currentTarget.style.color = "#888"}>{t.download}</button>
+                onMouseEnter={e => e.currentTarget.style.color = C.text}
+                onMouseLeave={e => e.currentTarget.style.color = C.dim}>{t.download}</button>
             </div>
           </div>
           <div style={st.outBox}>
